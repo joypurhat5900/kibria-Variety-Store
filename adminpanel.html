@@ -116,8 +116,7 @@ div.kc{cursor:default}
 #rcMore summary{cursor:pointer;color:var(--pri);font-weight:600;padding:6px 0}
 .rcw{color:#b45309;font-size:13px}
 #rcFrame{width:100%;overflow:hidden}
-#rcReceipt{box-sizing:border-box;position:relative;width:105mm;background:#fff;color:#111;padding:7mm 6mm;border:2.5px solid #111;border-radius:10px;font-size:14px;line-height:1.4;transform-origin:top left}
-#rcReceipt::before{content:"";position:absolute;inset:4px;border:1px solid #111;border-radius:6px;pointer-events:none}
+#rcReceipt{box-sizing:border-box;position:relative;width:105mm;background:#fff;color:#111;padding:7mm 6mm;border:1.5px dashed #555;border-radius:8px;font-size:14px;line-height:1.4;transform-origin:top left}
 #rcReceipt .rcc{text-align:center}
 #rcReceipt h3{margin:0;font-size:1.35em}
 #rcReceipt hr{border:0;border-top:1px dashed #777;margin:.45em 0}
@@ -126,7 +125,7 @@ div.kc{cursor:default}
 #rcReceipt .rtot{font-size:1.2em;font-weight:700}
 #rcReceipt .rcs{font-weight:700;margin:.2em 0 .1em}
 #rcReceipt .rtok{text-align:center;font-weight:700;font-size:1.15em;letter-spacing:1px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;margin:.4em 0;padding:.25em;border:1px solid #333}
-@page{size:A4 portrait;margin:0}
+@page{size:210mm 297mm;margin:0}
 @media print{
  header,#rail,.tp:not(#t11),#t11>*:not(#rcCard),dialog,#toast,footer{display:none!important}
  :root{padding:0!important}html,body{margin:0!important;background:#fff!important}
@@ -135,9 +134,13 @@ div.kc{cursor:default}
  #rcCard[hidden]{display:none!important}
  #rcCard .noprint{display:none!important}
  #rcFrame{width:105mm!important;height:148.5mm!important;overflow:visible!important}
- #rcReceipt{transform:none!important;height:148.5mm!important;display:flex!important;flex-direction:column;justify-content:center;border:2.5px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #rcReceipt::before{border-color:#000!important}
+ #rcReceipt{transform:none!important;height:148.5mm!important;display:flex!important;flex-direction:column;justify-content:center;border:1.5px dashed #444!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.pa6 #rcCard{width:105mm;height:148mm}
+ html.pa6 #rcFrame{width:98mm!important;height:141mm!important}
+ html.pa6 #rcReceipt{width:98mm!important;height:141mm!important}
 }
+.sm.rcrow>span:last-child{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:170px;gap:4px}
+#rcEditBar{background:rgba(255,176,32,.16);border:1px solid rgba(255,176,32,.6);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="lgrad1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5cff"/><stop offset=".55" stop-color="#5b34e6"/><stop offset="1" stop-color="#ff4d9d"/></linearGradient><linearGradient id="lgrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="19" fill="url(#lgrad1)"/><path d="M0 19Q0 0 19 0H45Q64 0 64 19V26Q32 14 0 34Z" fill="url(#lgrad2)"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 15V49"/><path d="M18 34L33.500 19"/><path d="M24.500 31.500L38 49"/></g><circle cx="39" cy="14" r="3.600" fill="#ffc83d"/><g fill="none" stroke="#ffc83d" stroke-width="2.400" stroke-linecap="round"><path d="M44.100 7.900A8 8 0 0 1 45.900 18"/><path d="M47.400 4A13 13 0 0 1 50.300 20.500" stroke-opacity=".6"/></g></symbol>
@@ -190,6 +193,7 @@ div.kc{cursor:default}
 <div class="row"><div><label for="rcShop">দোকানের নাম</label><input id="rcShop" placeholder="কিবরিয়া টেলিকম" autocomplete="off"></div><div><label for="rcPh">মোবাইল নম্বর</label><input id="rcPh" inputmode="tel" placeholder="01754706913" autocomplete="off"></div></div></div>
 <h2>নতুন লেনদেন</h2>
 <div class="pk">
+<div id="rcEditBar" hidden>✏ রিসিট নং <b id="rcEditNo"></b> এডিট হচ্ছে <button class="sb" id="rcEditX" type="button">বাতিল</button></div>
 <button class="btn2 g" id="rcScan" type="button" style="width:100%">📷 রিসিটের ছবি থেকে তথ্য ভরুন</button><input id="rcFile" type="file" accept="image/*" hidden>
 <div class="hint" id="rcScanMsg"></div><img id="rcScanImg" alt="আপলোড করা রিসিট" hidden>
 <div class="rtabs" id="rcTabs" style="margin-top:10px"></div>
@@ -203,8 +207,8 @@ div.kc{cursor:default}
 <div class="rcerr" id="rcErr" role="alert"></div>
 <button class="go" id="rcMake" type="button">রিসিট তৈরি করুন</button></div>
 <div class="pk" id="rcCard" hidden style="margin-top:12px"><h2 class="noprint" style="margin-top:6px">রিসিট</h2><div id="rcFrame"><div id="rcReceipt"></div></div>
-<div class="rcbtns noprint"><button class="btn2 g" id="rcPrint" type="button">প্রিন্ট করুন</button><button class="btn2 g" id="rcShare" type="button">শেয়ার (JPG)</button><button class="btn2" id="rcJpg" type="button">JPG সেভ</button><button class="btn2" id="rcCopy" type="button">টেক্সট কপি</button></div>
-<div class="hint noprint" id="rcMsg"></div><div class="hint noprint">স্ক্রিন ও JPG-তে রিসিট লেখার মাপ অনুযায়ী বর্ডারসহ হয়। প্রিন্টে রিসিট A4 পেজের চার ভাগের এক ভাগ (A6) মাপে পেজের ঠিক মাঝখানে আসে; প্রিন্ট ডায়ালগে কাগজ A4, স্কেল ১০০% এবং "Headers and footers" বন্ধ রাখুন।</div></div>
+<div class="rcbtns noprint"><button class="btn2 g" id="rcPrint" type="button">প্রিন্ট (A4 পেজের মাঝখানে)</button><button class="btn2 g" id="rcPrintA6" type="button">প্রিন্ট (A6 পেজ)</button><button class="btn2 g" id="rcShare" type="button">শেয়ার (JPG)</button><button class="btn2" id="rcJpg" type="button">JPG সেভ</button><button class="btn2" id="rcCopy" type="button">টেক্সট কপি</button><button class="btn2" id="rcEdit" type="button">✏ এডিট</button><button class="btn2 r" id="rcDel" type="button">মুছুন</button></div>
+<div class="hint noprint" id="rcMsg"></div><div class="hint noprint">স্ক্রিন ও JPG-তে রিসিট লেখার মাপ অনুযায়ী ডটেড বর্ডারসহ হয়। <b>A4 পেজের মাঝখানে</b> প্রিন্টে রিসিট A6 মাপে (A4-এর চার ভাগের এক ভাগ) বসে। <b>A6 পেজ</b> বাটনে পুরো A6 কাগজে প্রিন্ট হয় (Epson L3310-এ A6 কাগজ দিয়ে)। প্রিন্ট ডায়ালগে প্রিন্টার Epson L3310, কাগজের মাপ যেটা বাটনে লেখা (A4 বা A6), Margins "None", স্কেল ১০০% এবং "Headers and footers" বন্ধ রাখুন। প্রিন্টারের ড্রাইভারেও একই কাগজের মাপ বাছুন।</div></div>
 <h2>আজকের হিসাব</h2>
 <div class="kg"><div class="kc" style="--c:#6a3df0"><small>লেনদেন</small><b id="rcCnt">০</b></div><div class="kc" style="--c:#12a150"><small>মোট টাকা</small><b id="rcSumAmt">০</b></div><div class="kc" style="--c:#ffb020"><small>মোট চার্জ</small><b id="rcSumFee">০</b></div></div>
 <div class="pk" id="rcHist" style="margin-top:10px"></div>
@@ -553,7 +557,7 @@ var EX=[
  {k:'vat',l:'ভ্যাট',t:'text',sv:BL,inp:'decimal',ph:'0'},
  {k:'status',l:'অবস্থা',t:'select',sv:ALL,opts:['সফল','প্রক্রিয়াধীন','ব্যর্থ']}
 ];
-var cur='bkash',last=null,data=[],DEF='কিবরিয়া টেলিকম',DEF_PH='01754706913',whenTouched=false;
+var editId=null,cur='bkash',last=null,data=[],DEF='কিবরিয়া টেলিকম',DEF_PH='01754706913',whenTouched=false;
 var g=function(i){return document.getElementById(i)};
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -586,11 +590,11 @@ function make(){
  var gf=nm(exv('gfee'))||0,vt=nm(exv('vat'))||0;if(gf<0||vt<0){g('rcErr').textContent='ফি বা ভ্যাট ঋণাত্মক হতে পারে না।';return}
  g('rcErr').textContent='';
  var d=new Date();if(whenTouched&&exv('when')){var x=new Date(exv('when'));if(!isNaN(x))d=x}
- var n=ld('tb_seq',0)+1;sv('tb_seq',n);var t=stamp(d),v=SV[cur];
+ var ed=editId!=null?data.filter(function(z){return z.id===editId})[0]:null,n;if(ed){n=ed.id}else{n=ld('tb_seq',0)+1;sv('tb_seq',n)}var t=stamp(d),v=SV[cur];
  var r={id:n,svc:cur,sn:v.n,type:g('rcType').value,sub:v.sub?g('rcSub').value:'',subL:v.subL||'',num:num,acc:v.acc?en(g('rcAcc').value).trim():'',amt:amt,fee:fee,gfee:gf,vat:vt,trx:g('rcTrx').value.trim(),
   prov:exv('prov'),bcode:en(exv('bcode')),cname:exv('cname'),month:exv('month'),token:en(exv('token')),track:en(exv('track')),svcn:exv('svcn'),via:exv('via'),from:en(exv('from')),status:exv('status')||'সফল',
-  shop:g('rcShop').value.trim()||DEF,ph:g('rcPh').value.trim()||DEF_PH,ts:t.ts,day:t.day,dt:t.txt};
- data.unshift(r);data=data.slice(0,500);sv('tb_data',data);show(r);hist();
+  shop:ed?ed.shop:(g('rcShop').value.trim()||DEF),ph:ed?ed.ph:(g('rcPh').value.trim()||DEF_PH),ts:t.ts,day:t.day,dt:t.txt};
+ if(ed){data[data.indexOf(ed)]=r}else{data.unshift(r);data=data.slice(0,500)}sv('tb_data',data);show(r);hist();endEdit();
  ['rcAmt','rcFee','rcTrx','rcNum','rcAcc'].forEach(function(i){g(i).value=''});EX.forEach(function(x){if(x.k!=='status'){var e=ex(x.k);if(e)e.value=''}});whenTouched=false;
  g('rcScanImg').hidden=true;g('rcScanMsg').textContent=''}
 function tokG(s){return String(s).replace(/\D/g,'').replace(/(\d{4})(?=\d)/g,'$1 ')}
@@ -607,14 +611,17 @@ function rows(r){var a=[];function kv(l,v,o){a.push({t:'kv',l:l,v:v,o:o})}
  if(r.via)kv('পেমেন্ট মাধ্যম',r.via);if(r.from)kv('পেমেন্ট নম্বর',bd(r.from));if(r.trx)kv('TrxID',r.trx);if(r.status)kv('অবস্থা',r.status);
  kv('পরিমাণ','৳ '+fm(r.amt));if(r.gfee>0)kv('গেটওয়ে ফি','৳ '+fm(r.gfee));if(r.vat>0)kv('ভ্যাট','৳ '+fm(r.vat));kv('সার্ভিস চার্জ','৳ '+fm(r.fee));
  kv('মোট','৳ '+fm(total(r)),'tot');a.push({t:'hr'},{t:'c',x:'ধন্যবাদ, আবার আসবেন'});return a}
-function fit(){var w=g('rcReceipt'),fr=g('rcFrame');if(g('rcCard').hidden||saved)return;w.style.transform='none';w.style.fontSize='';w.style.height='';
+function fit(){var w=g('rcReceipt'),fr=g('rcFrame');if(g('rcCard').hidden||saved)return;w.style.transform='none';w.style.fontSize='';w.style.height='';w.style.width='';
  var s=Math.min(1,fr.clientWidth/w.offsetWidth);w.style.transform=s<1?'scale('+s+')':'none';fr.style.height=Math.ceil(w.offsetHeight*s)+'px'}
-var saved=null;
-function prePrint(){var w=g('rcReceipt');if(saved||g('rcCard').hidden)return;saved={};w.style.transform='none';w.style.height='148.5mm';var fs=14;w.style.fontSize='14px';
+var saved=null,printMode='a4';
+function prePrint(){var w=g('rcReceipt'),a6=printMode==='a6';if(saved||g('rcCard').hidden)return;saved={};w.style.transform='none';w.style.width=a6?'98mm':'';w.style.height=a6?'141mm':'148.5mm';var fs=14;w.style.fontSize='14px';
  while(w.scrollHeight>w.clientHeight+1&&fs>7){fs-=0.5;w.style.fontSize=fs+'px'}}
-function postPrint(){if(!saved)return;saved=null;fit()}
+function postPrint(){if(!saved)return;saved=null;printMode='a4';var st=g('rcPageCss');if(st)st.textContent='@page{size:210mm 297mm;margin:0}';document.documentElement.classList.remove('pa6');g('rcReceipt').style.width='';fit()}
+function prepPrint(mode){var st=g('rcPageCss');if(!st){st=document.createElement('style');st.id='rcPageCss';document.head.appendChild(st)}
+ printMode=mode;st.textContent='@page{size:'+(mode==='a6'?'105mm 148mm':'210mm 297mm')+';margin:0}';document.documentElement.classList.toggle('pa6',mode==='a6');prePrint()}
+function doPrint(mode){if(!last)return;try{prepPrint(mode);window.print();setTimeout(postPrint,800)}catch(e){g('rcMsg').textContent='প্রিন্ট চালু হয়নি। রিসিট স্ক্রিনশট নিন।'}}
 window.addEventListener('beforeprint',prePrint);window.addEventListener('afterprint',postPrint);
-window.rcPre=prePrint;window.rcPost=postPrint;
+window.rcPrep=prepPrint;window.rcPre=prePrint;window.rcPost=postPrint;
 window.addEventListener('resize',fit);
 function show(r){
  last=r;g('rcCard').hidden=false;var w=g('rcReceipt');w.textContent='';
@@ -652,7 +659,7 @@ async function renderJpg(r){
  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.textBaseline='alphabetic';
  pass(true);
  function rr(i,lw,rad){x.lineWidth=lw;x.beginPath();var l=i,t=i,rt=W-i,b=H-i;x.moveTo(l+rad,t);x.lineTo(rt-rad,t);x.quadraticCurveTo(rt,t,rt,t+rad);x.lineTo(rt,b-rad);x.quadraticCurveTo(rt,b,rt-rad,b);x.lineTo(l+rad,b);x.quadraticCurveTo(l,b,l,b-rad);x.lineTo(l,t+rad);x.quadraticCurveTo(l,t,l+rad,t);x.closePath();x.stroke()}
- x.strokeStyle='#111';rr(30,9,26);rr(52,3,16);
+ x.save();x.setLineDash([18,13]);x.strokeStyle='#555';rr(34,3,22);x.restore();
  return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error('ছবি তৈরি হয়নি'))},'image/jpeg',0.93)})}
 function dl(bl,name){var u=URL.createObjectURL(bl),a=el('a',{href:u,download:name});document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)}
 function jname(r){return 'receipt-'+String(r.id).padStart(5,'0')+'.jpg'}
@@ -662,14 +669,27 @@ function plain(r){var a=[r.shop];if(r.ph)a.push('মোবাইল: '+r.ph);a.p
  a.push('নম্বর: '+bd(r.num));if(r.acc)a.push('অ্যাকাউন্ট/মিটার: '+bd(r.acc));if(r.cname)a.push('গ্রাহকের নাম: '+r.cname);if(r.month)a.push('বিলের মাস: '+r.month);if(r.track)a.push('রেফারেন্স: '+r.track);if(r.token)a.push('টোকেন: '+tokG(r.token));
  if(r.via)a.push('পেমেন্ট মাধ্যম: '+r.via);if(r.from)a.push('পেমেন্ট নম্বর: '+bd(r.from));if(r.trx)a.push('TrxID: '+r.trx);if(r.status)a.push('অবস্থা: '+r.status);
  a.push('পরিমাণ: ৳'+fm(r.amt));if(r.gfee>0)a.push('গেটওয়ে ফি: ৳'+fm(r.gfee));if(r.vat>0)a.push('ভ্যাট: ৳'+fm(r.vat));a.push('সার্ভিস চার্জ: ৳'+fm(r.fee),'মোট: ৳'+fm(total(r)),'ধন্যবাদ');return a.join('\n')}
+function clr(){['rcAmt','rcFee','rcTrx','rcNum','rcAcc'].forEach(function(i){g(i).value=''});EX.forEach(function(x){if(x.k!=='status'){var e=ex(x.k);if(e)e.value=''}});whenTouched=false;g('rcScanImg').hidden=true;g('rcScanMsg').textContent=''}
+function endEdit(){editId=null;g('rcMake').textContent='রিসিট তৈরি করুন';g('rcEditBar').hidden=true}
+function editRc(r){editId=r.id;cur=r.svc;tabs();form();g('rcType').value=r.type;if(SV[cur].sub)g('rcSub').value=r.sub;
+ g('rcNum').value=r.num;g('rcAcc').value=r.acc||'';g('rcAmt').value=r.amt;g('rcFee').value=r.fee||'';g('rcTrx').value=r.trx||'';
+ var m={prov:r.prov,bcode:r.bcode,cname:r.cname,month:r.month,token:r.token,track:r.track,svcn:r.svcn,via:r.via,from:r.from,gfee:r.gfee>0?r.gfee:'',vat:r.vat>0?r.vat:'',status:r.status||'সফল'};
+ for(var k in m){var e=ex(k);if(e)e.value=m[k]==null?'':m[k]}
+ var we=ex('when');if(we){we.value=localISO(new Date(r.ts));whenTouched=true}
+ g('rcMore').open=true;g('rcMake').textContent='আপডেট করুন';g('rcEditNo').textContent=bd(String(r.id).padStart(5,'0'));g('rcEditBar').hidden=false;g('rcErr').textContent='';g('rcEditBar').scrollIntoView({behavior:'smooth',block:'center'})}
+function delRc(r){if(!r||!confirm('রিসিট নং '+bd(String(r.id).padStart(5,'0'))+' ('+r.sn+', ৳'+fm(total(r))+') মুছবেন?'))return;
+ data=data.filter(function(z){return z.id!==r.id});sv('tb_data',data);
+ if(last&&last.id===r.id){last=null;g('rcCard').hidden=true}
+ if(editId===r.id){endEdit();clr()}
+ hist()}
 function hist(){
  var td=stamp(new Date()).day,tot=0,fe=0,c=0,w=g('rcHist');w.textContent='';
  data.forEach(function(r){if(r.day===td){c++;tot+=r.amt;fe+=r.fee}});
  g('rcCnt').textContent=bd(c);g('rcSumAmt').textContent=fm(tot);g('rcSumFee').textContent=fm(fe);
  if(!data.length){w.appendChild(el('p',{'class':'hint'},'কোনো লেনদেন নেই। উপরে ফর্ম পূরণ করে রিসিট তৈরি করুন।'));return}
- data.slice(0,30).forEach(function(r){var d=el('div',{'class':'sm'}),l=el('span',{'class':'cn'});
+ data.slice(0,30).forEach(function(r){var d=el('div',{'class':'sm rcrow'}),l=el('span',{'class':'cn'});
   l.appendChild(el('b',null,r.sn+' · '+r.type+' · ৳'+fm(total(r))));l.appendChild(el('br'));l.appendChild(el('small',null,bd(r.num)+' · '+r.dt));
-  var b=el('button',{type:'button','class':'sb'},'দেখুন');b.onclick=function(){show(r)};d.appendChild(l);d.appendChild(b);w.appendChild(d)})}
+  var bw=el('span'),b1=el('button',{type:'button','class':'sb'},'দেখুন'),b2=el('button',{type:'button','class':'sb'},'এডিট'),b3=el('button',{type:'button','class':'sb r'},'মুছুন');b1.onclick=function(){show(r)};b2.onclick=function(){editRc(r)};b3.onclick=function(){delRc(r)};bw.appendChild(b1);bw.appendChild(b2);bw.appendChild(b3);d.appendChild(l);d.appendChild(bw);w.appendChild(d)})}
 
 /* ---------- রিসিটের ছবি থেকে তথ্য ---------- */
 var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -752,7 +772,7 @@ window.rcParse=parseRc;window.rcApplyText=function(t){return applyRc(parseRc(t))
 g('rcScan').onclick=function(){g('rcFile').value='';g('rcFile').click()};
 g('rcFile').onchange=function(){scan(g('rcFile').files[0])};
 g('rcMake').onclick=make;
-g('rcPrint').onclick=function(){try{prePrint();window.print();setTimeout(postPrint,800)}catch(e){g('rcMsg').textContent='প্রিন্ট চালু হয়নি। রিসিট স্ক্রিনশট নিন।'}};
+g('rcPrint').onclick=function(){doPrint('a4')};g('rcPrintA6').onclick=function(){doPrint('a6')};
 g('rcCopy').onclick=function(){if(!last)return;try{navigator.clipboard.writeText(plain(last)).then(function(){g('rcMsg').textContent='কপি হয়েছে।'},function(){g('rcMsg').textContent='কপি করা যায়নি।'})}catch(e){g('rcMsg').textContent='কপি করা যায়নি।'}};
 g('rcShare').onclick=async function(){if(!last)return;var m=g('rcMsg');m.textContent='ছবি তৈরি হচ্ছে...';
  try{var bl=await renderJpg(last),f=new File([bl],jname(last),{type:'image/jpeg'});
@@ -760,7 +780,8 @@ g('rcShare').onclick=async function(){if(!last)return;var m=g('rcMsg');m.textCon
   else{dl(bl,jname(last));m.textContent='এই ব্রাউজারে শেয়ার সাপোর্ট নেই, তাই JPG ডাউনলোড হয়েছে।'}
  }catch(e){m.textContent='ছবি বানানো যায়নি: '+String(e.message||e)}};
 g('rcJpg').onclick=async function(){if(!last)return;var m=g('rcMsg');m.textContent='ছবি তৈরি হচ্ছে...';try{var bl=await renderJpg(last);dl(bl,jname(last));m.textContent='JPG সেভ হয়েছে ('+jname(last)+')'}catch(e){m.textContent='ছবি বানানো যায়নি: '+String(e.message||e)}};
-g('rcClr').onclick=function(){if(!data.length)return;if(confirm('সব লেনদেনের ইতিহাস মুছে যাবে। নিশ্চিত?')){data=[];sv('tb_data',data);hist();g('rcCard').hidden=true}};
+g('rcEdit').onclick=function(){if(last)editRc(last)};g('rcDel').onclick=function(){delRc(last)};g('rcEditX').onclick=function(){endEdit();clr()};
+g('rcClr').onclick=function(){if(!data.length)return;if(confirm('সব লেনদেনের ইতিহাস মুছে যাবে। নিশ্চিত?')){data=[];sv('tb_data',data);hist();g('rcCard').hidden=true;last=null;endEdit()}};
 ['rcShop','rcPh'].forEach(function(i){g(i).oninput=function(){sv('tb_shop',{n:g('rcShop').value,p:g('rcPh').value})}});
 var s=ld('tb_shop',{n:'',p:''});g('rcShop').value=s.n||'';g('rcPh').value=s.p||'';
 data=ld('tb_data',[]);if(!Array.isArray(data))data=[];
