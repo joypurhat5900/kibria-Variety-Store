@@ -195,6 +195,9 @@ div.kc{cursor:default}
 <div class="pk">
 <div id="rcEditBar" hidden>✏ রিসিট নং <b id="rcEditNo"></b> এডিট হচ্ছে <button class="sb" id="rcEditX" type="button">বাতিল</button></div>
 <button class="btn2 g" id="rcScan" type="button" style="width:100%">📷 রিসিটের ছবি থেকে তথ্য ভরুন</button><input id="rcFile" type="file" accept="image/*" hidden>
+<button class="btn2" id="rcTxt" type="button" style="width:100%;margin-top:6px">📝 লেখা (টেক্সট/SMS) থেকে তথ্য ভরুন</button>
+<div id="rcTxtBox" hidden style="margin-top:8px"><textarea id="rcTxtIn" placeholder="রিসিট বা টোকেনের SMS-এর লেখা এখানে পেস্ট করুন&#10;(যেমন: Date, Meter No., Customer No., Total Amount ... আর টোকেন)" style="min-height:150px"></textarea>
+<div class="rcbtns"><button class="btn2 g" id="rcTxtGo" type="button">তথ্য ভরুন</button><button class="btn2" id="rcTxtFileBtn" type="button">.txt ফাইল আপলোড</button><button class="btn2" id="rcTxtX" type="button">বন্ধ করুন</button><input id="rcTxtF" type="file" accept=".txt,text/plain" hidden></div></div>
 <div class="hint" id="rcScanMsg"></div><img id="rcScanImg" alt="আপলোড করা রিসিট" hidden>
 <div class="rtabs" id="rcTabs" style="margin-top:10px"></div>
 <label for="rcType" id="rcTypeL">লেনদেনের ধরন</label><select id="rcType"></select>
@@ -555,6 +558,18 @@ var EX=[
  {k:'from',l:'যে নম্বর থেকে পেমেন্ট',t:'text',sv:BL,inp:'numeric'},
  {k:'gfee',l:'গেটওয়ে ফি',t:'text',sv:BL,inp:'decimal',ph:'0'},
  {k:'vat',l:'ভ্যাট',t:'text',sv:BL,inp:'decimal',ph:'0'},
+ {k:'meter',l:'মিটার নং',t:'text',sv:['bill'],inp:'numeric'},
+ {k:'tariff',l:'ট্যারিফ প্রোগ্রাম',t:'text',sv:['bill'],ph:'যেমন: LT-A'},
+ {k:'load',l:'অনুমোদিত লোড',t:'text',sv:['bill']},
+ {k:'sd',l:'এস অ্যান্ড ডি / ইএসইউ',t:'text',sv:['bill'],ph:'যেমন: Joypurhat S&D'},
+ {k:'seq',l:'সিকোয়েন্স নং',t:'text',sv:['bill'],inp:'numeric'},
+ {k:'energy',l:'এনার্জি কস্ট',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'rebate',l:'রিবেট',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'debt',l:'বকেয়া পরিশোধ',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'demand',l:'ডিমান্ড চার্জ',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'rent',l:'মিটার ভাড়া',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'bvat',l:'ভ্যাট (বিলের)',t:'text',sv:['bill'],inp:'decimal'},
+ {k:'pfc',l:'PFC',t:'text',sv:['bill'],inp:'decimal'},
  {k:'status',l:'অবস্থা',t:'select',sv:ALL,opts:['সফল','প্রক্রিয়াধীন','ব্যর্থ']}
 ];
 var editId=null,cur='bkash',last=null,data=[],DEF='কিবরিয়া টেলিকম',DEF_PH='01754706913',whenTouched=false;
@@ -566,6 +581,7 @@ function fm(n){return bd((Math.round(n*100)/100).toLocaleString('en-US'))}
 function el(t,a,x){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
 function nm(v){return parseFloat(en(String(v||'')).replace(/,/g,''))}
 function ex(k){return g('rcx_'+k)}
+function nx(k){var e=ex(k);if(!e||!e.value.trim())return '';var v=nm(e.value);return isNaN(v)?'':v}
 function exv(k){var e=ex(k);return e?e.value.trim():''}
 function buildEx(){var w=g('rcEx');w.textContent='';EX.forEach(function(x){
  var d=el('div',{'class':'rex','data-k':x.k});d.appendChild(el('label',{'for':'rcx_'+x.k},x.l));var i;
@@ -593,6 +609,7 @@ function make(){
  var ed=editId!=null?data.filter(function(z){return z.id===editId})[0]:null,n;if(ed){n=ed.id}else{n=ld('tb_seq',0)+1;sv('tb_seq',n)}var t=stamp(d),v=SV[cur];
  var r={id:n,svc:cur,sn:v.n,type:g('rcType').value,sub:v.sub?g('rcSub').value:'',subL:v.subL||'',num:num,acc:v.acc?en(g('rcAcc').value).trim():'',amt:amt,fee:fee,gfee:gf,vat:vt,trx:g('rcTrx').value.trim(),
   prov:exv('prov'),bcode:en(exv('bcode')),cname:exv('cname'),month:exv('month'),token:en(exv('token')),track:en(exv('track')),svcn:exv('svcn'),via:exv('via'),from:en(exv('from')),status:exv('status')||'সফল',
+  meter:en(exv('meter')),tariff:exv('tariff'),load:exv('load'),sd:exv('sd'),seq:en(exv('seq')),energy:nx('energy'),rebate:nx('rebate'),debt:nx('debt'),demand:nx('demand'),rent:nx('rent'),bvat:nx('bvat'),pfc:nx('pfc'),
   shop:ed?ed.shop:(g('rcShop').value.trim()||DEF),ph:ed?ed.ph:(g('rcPh').value.trim()||DEF_PH),ts:t.ts,day:t.day,dt:t.txt};
  if(ed){data[data.indexOf(ed)]=r}else{data.unshift(r);data=data.slice(0,500)}sv('tb_data',data);show(r);hist();endEdit();
  ['rcAmt','rcFee','rcTrx','rcNum','rcAcc'].forEach(function(i){g(i).value=''});EX.forEach(function(x){if(x.k!=='status'){var e=ex(x.k);if(e)e.value=''}});whenTouched=false;
@@ -606,7 +623,10 @@ function rows(r){var a=[];function kv(l,v,o){a.push({t:'kv',l:l,v:v,o:o})}
  if(r.prov)kv('প্রতিষ্ঠান',r.prov);if(r.svcn)kv('সেবা',r.svcn);if(r.bcode)kv('বিলার কোড',r.bcode);
  kv('নম্বর',bd(r.num));if(r.acc)kv(r.svc==='bill'?'গ্রাহক/অ্যাকাউন্ট নং':'অ্যাকাউন্ট/মিটার',bd(r.acc));
  if(r.cname)kv('গ্রাহকের নাম',r.cname);if(r.month)kv('বিলের মাস',r.month);if(r.track)kv('রেফারেন্স',r.track);
+ if(r.meter)kv('মিটার নং',r.meter);if(r.tariff)kv('ট্যারিফ',r.tariff);if(r.load)kv('অনুমোদিত লোড',bd(r.load));if(r.sd)kv('এস অ্যান্ড ডি/ইএসইউ',r.sd);if(r.seq)kv('সিকোয়েন্স নং',bd(r.seq));
  if(r.token)a.push({t:'c',x:'টোকেন'},{t:'tok',x:tokG(r.token)});
+ var bk=[['এনার্জি কস্ট',r.energy],['রিবেট',r.rebate],['বকেয়া পরিশোধ',r.debt],['ডিমান্ড চার্জ',r.demand],['মিটার ভাড়া',r.rent],['ভ্যাট',r.bvat],['PFC',r.pfc]].filter(function(x){return x[1]!==''&&x[1]!=null&&!isNaN(x[1])});
+ if(bk.length){a.push({t:'hr'},{t:'s',x:'বিলের বিস্তারিত'});bk.forEach(function(x){kv(x[0],(x[1]<0?'-':'')+'৳ '+fm(Math.abs(x[1])))})}
  a.push({t:'hr'},{t:'s',x:'পেমেন্টের তথ্য'});
  if(r.via)kv('পেমেন্ট মাধ্যম',r.via);if(r.from)kv('পেমেন্ট নম্বর',bd(r.from));if(r.trx)kv('TrxID',r.trx);if(r.status)kv('অবস্থা',r.status);
  kv('পরিমাণ','৳ '+fm(r.amt));if(r.gfee>0)kv('গেটওয়ে ফি','৳ '+fm(r.gfee));if(r.vat>0)kv('ভ্যাট','৳ '+fm(r.vat));kv('সার্ভিস চার্জ','৳ '+fm(r.fee));
@@ -666,14 +686,14 @@ function jname(r){return 'receipt-'+String(r.id).padStart(5,'0')+'.jpg'}
 window.rcRenderJpg=renderJpg;
 function plain(r){var a=[r.shop];if(r.ph)a.push('মোবাইল: '+r.ph);a.push('রিসিট নং: '+bd(String(r.id).padStart(5,'0')),'তারিখ: '+r.dt,'সার্ভিস: '+r.sn+' ('+r.type+')');
  if(r.sub)a.push(r.subL+': '+r.sub);if(r.prov)a.push('প্রতিষ্ঠান: '+r.prov);if(r.svcn)a.push('সেবা: '+r.svcn);if(r.bcode)a.push('বিলার কোড: '+r.bcode);
- a.push('নম্বর: '+bd(r.num));if(r.acc)a.push('অ্যাকাউন্ট/মিটার: '+bd(r.acc));if(r.cname)a.push('গ্রাহকের নাম: '+r.cname);if(r.month)a.push('বিলের মাস: '+r.month);if(r.track)a.push('রেফারেন্স: '+r.track);if(r.token)a.push('টোকেন: '+tokG(r.token));
+ a.push('নম্বর: '+bd(r.num));if(r.acc)a.push('অ্যাকাউন্ট/মিটার: '+bd(r.acc));if(r.cname)a.push('গ্রাহকের নাম: '+r.cname);if(r.month)a.push('বিলের মাস: '+r.month);if(r.track)a.push('রেফারেন্স: '+r.track);if(r.meter)a.push('মিটার নং: '+r.meter);if(r.token)a.push('টোকেন: '+tokG(r.token));
  if(r.via)a.push('পেমেন্ট মাধ্যম: '+r.via);if(r.from)a.push('পেমেন্ট নম্বর: '+bd(r.from));if(r.trx)a.push('TrxID: '+r.trx);if(r.status)a.push('অবস্থা: '+r.status);
  a.push('পরিমাণ: ৳'+fm(r.amt));if(r.gfee>0)a.push('গেটওয়ে ফি: ৳'+fm(r.gfee));if(r.vat>0)a.push('ভ্যাট: ৳'+fm(r.vat));a.push('সার্ভিস চার্জ: ৳'+fm(r.fee),'মোট: ৳'+fm(total(r)),'ধন্যবাদ');return a.join('\n')}
 function clr(){['rcAmt','rcFee','rcTrx','rcNum','rcAcc'].forEach(function(i){g(i).value=''});EX.forEach(function(x){if(x.k!=='status'){var e=ex(x.k);if(e)e.value=''}});whenTouched=false;g('rcScanImg').hidden=true;g('rcScanMsg').textContent=''}
 function endEdit(){editId=null;g('rcMake').textContent='রিসিট তৈরি করুন';g('rcEditBar').hidden=true}
 function editRc(r){editId=r.id;cur=r.svc;tabs();form();g('rcType').value=r.type;if(SV[cur].sub)g('rcSub').value=r.sub;
  g('rcNum').value=r.num;g('rcAcc').value=r.acc||'';g('rcAmt').value=r.amt;g('rcFee').value=r.fee||'';g('rcTrx').value=r.trx||'';
- var m={prov:r.prov,bcode:r.bcode,cname:r.cname,month:r.month,token:r.token,track:r.track,svcn:r.svcn,via:r.via,from:r.from,gfee:r.gfee>0?r.gfee:'',vat:r.vat>0?r.vat:'',status:r.status||'সফল'};
+ var m={prov:r.prov,bcode:r.bcode,cname:r.cname,month:r.month,token:r.token,track:r.track,svcn:r.svcn,via:r.via,from:r.from,gfee:r.gfee>0?r.gfee:'',vat:r.vat>0?r.vat:'',status:r.status||'সফল',meter:r.meter,tariff:r.tariff,load:r.load,sd:r.sd,seq:r.seq,energy:r.energy,rebate:r.rebate,debt:r.debt,demand:r.demand,rent:r.rent,bvat:r.bvat,pfc:r.pfc};
  for(var k in m){var e=ex(k);if(e)e.value=m[k]==null?'':m[k]}
  var we=ex('when');if(we){we.value=localISO(new Date(r.ts));whenTouched=true}
  g('rcMore').open=true;g('rcMake').textContent='আপডেট করুন';g('rcEditNo').textContent=bd(String(r.id).padStart(5,'0'));g('rcEditBar').hidden=false;g('rcErr').textContent='';g('rcEditBar').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -704,8 +724,9 @@ function parseRc(text){
  if(pm){o.prov=PROV[pm[1].toLowerCase()]||pm[1].toUpperCase();var k=pm[1].toLowerCase();o.btype=(k==='titas'||k==='bakhrabad')?'গ্যাস':k==='wasa'?'পানি':'বিদ্যুৎ';if(pm[2])o.sub=/post/i.test(pm[2])?'পোস্টপেইড':'প্রিপেইড'}
  if(!o.sub){if(/pre\s*paid/i.test(T))o.sub='প্রিপেইড';else if(/post\s*paid/i.test(T))o.sub='পোস্টপেইড'}
  o.bcode=m(/Biller\s*Code\s*[:\-]?\s*(\d+)/i);
- o.acc=m(/(?:Customer\s*no\.?|Account\s*No\.?|Meter\s*No\.?)\s*[:\-]?\s*([0-9][0-9\-]{4,})/i).replace(/\D/g,'');
- var tk=m(/Token\s*[:\-]?\s*((?:\d{3,5}[ \-]?){3,6})/i).replace(/\D/g,'');if(tk){o.token=tk;if(!o.sub)o.sub='প্রিপেইড'}
+ o.acc=m(/(?:Customer\s*no\.?|Account\s*No\.?)\s*[:\-]?\s*([0-9][0-9\-]{4,})/i).replace(/\D/g,'');
+ o.meter=m(/Meter\s*No\.?\s*[:\-]?\s*(\d{5,})/i);
+ var tk=m(/Token\s*[:\-]?\s*((?:\d{3,5}[ \-]?){3,6})/i).replace(/\D/g,'');if(!tk)tk=m(/^\s*(\d{4}(?:[ \-]\d{4}){4,5})\s*$/m).replace(/\D/g,'');if(tk){o.token=tk;if(!o.sub)o.sub='প্রিপেইড'}
  var mo=m(/Bill\s*Month\s*[:\-]?\s*(\d{1,2})/i),yr=m(/Bill\s*Year\s*[:\-]?\s*(\d{4})/i);
  if(mo&&+mo>=1&&+mo<=12)o.month=BMON[+mo]+(yr?' '+bd(yr):'');else if(yr)o.month=bd(yr);
  o.cname=m(/Customer[ \t]*Name[ \t]*[:\-]?[ \t]*([A-Za-z][A-Za-z.' \-]{2,})/i).replace(/\s+/g,' ').trim();
@@ -722,11 +743,20 @@ function parseRc(text){
  o.amt=num2(m(/Paid\s*Amount\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/i)||m(/^Amount\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/mi));
  o.gfee=num2(m(/Fee\s*Amount\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/i)||m(/^Fee\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/mi));
  o.vat=num2(m(/^VAT\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/mi));
- o.total=num2(m(/(?:Total\s*payment|Payment\s*Received)\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/i));
+ o.total=num2(m(/(?:Total\s*payment|Payment\s*Received|Total\s*Amount)\s*[:\-]?\s*([\d,]+(?:\.\d+)?)/i));
  var st=m(/Status\s*[:\-]?\s*([A-Za-z]+)/i).toLowerCase();o.status=/success|complete/.test(st)?'সফল':/pend|process/.test(st)?'প্রক্রিয়াধীন':/fail|reject/.test(st)?'ব্যর্থ':'';
  // মাধ্যম
  if(/nagad|নগদ/i.test(T)){o.via='নগদ'}else if(/rocket/i.test(T)){o.via='রকেট'}else if(/bkash/i.test(T)){o.via='বিকাশ'}else if(/Beneficiary\s*Mobile/i.test(T)){o.via='রকেট';o.guessVia=true}
- o.isBill=/Bill\s*Payment|Biller\s*Code|Bill\s*Information|Token/i.test(T);
+ // মিটার/বিলের বিস্তারিত (প্রিপেইড টোকেনের SMS)
+ o.tariff=m(/Tariff\s*Program\s*[:\-]?[ \t]*([^\n]+)/i);o.load=m(/Sanction\s*Load\s*[:\-]?\s*([\d.]+)/i);o.sd=m(/S\s*&\s*D\s*\/\s*ESU\s*[:\-]?[ \t]*([^\n]+)/i);o.seq=m(/Sequence\s*No\.?\s*[:\-]?\s*(\d+)/i);
+ var vs=m(/Vending\s*Station\s*[:\-]?\s*([A-Za-z]+)/i).toLowerCase();if(!o.via&&vs){o.via={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট'}[vs]||''}
+ if(/Energy\s*Cost/i.test(T)){
+  o.energy=num2(m(/Energy\s*Cost\s*[:\-]?\s*(-?[\d,]+(?:\.\d+)?)/i));o.rebate=num2(m(/Rebate[^:\n]*[:\-]\s*(-?[\d,]+(?:\.\d+)?)/i));o.debt=num2(m(/Paid\s*debt\s*[:\-]?\s*(-?[\d,]+(?:\.\d+)?)/i));
+  o.demand=num2(m(/Demand\s*Charge\s*[:\-]?\s*(-?[\d,]+(?:\.\d+)?)/i));o.rent=num2(m(/Meter\s*Rent\s*[:\-]?\s*(-?[\d,]+(?:\.\d+)?)/i));
+  o.bvat=num2(m(/^VAT[^:\n]*[:\-]\s*(-?[\d,]+(?:\.\d+)?)/mi));o.pfc=num2(m(/PFC\s*[:\-]?\s*(-?[\d,]+(?:\.\d+)?)/i));
+  o.vat=NaN;o.btype='বিদ্যুৎ'}
+ if(o.meter&&!o.btype)o.btype='বিদ্যুৎ';
+ o.isBill=/Bill\s*Payment|Biller\s*Code|Bill\s*Information|Token|Meter\s*No|Energy\s*Cost|Tariff\s*Program/i.test(T)||!!o.token;
  return o}
 function applyRc(o){
  var got=[],warn=[],same=false;
@@ -738,6 +768,8 @@ function applyRc(o){
  if(!isNaN(o.amt)){g('rcAmt').value=o.amt;got.push('পরিমাণ')}
  function putx(k,v,label){var e=ex(k);if(e&&v!==''&&v!=null&&!(typeof v==='number'&&isNaN(v))){e.value=v;if(label)got.push(label)}}
  putx('prov',o.prov,'প্রতিষ্ঠান');putx('bcode',o.bcode,'বিলার কোড');putx('cname',o.cname,'গ্রাহকের নাম');putx('month',o.month,'বিলের মাস');putx('token',o.token?tokG(o.token):'','টোকেন');
+ putx('meter',o.meter,'মিটার নং');putx('tariff',o.tariff,'ট্যারিফ');putx('load',o.load,'অনুমোদিত লোড');putx('sd',o.sd,'এস অ্যান্ড ডি');putx('seq',o.seq,'সিকোয়েন্স নং');
+ ['energy','rebate','debt','demand','rent','bvat','pfc'].forEach(function(k){if(typeof o[k]==='number'&&!isNaN(o[k]))putx(k,o[k],k==='energy'?'বিলের বিস্তারিত':'')});
  putx('track',o.track,'রেফারেন্স');putx('svcn',o.svcn,'সেবার বিবরণ');putx('from',o.from,'পেমেন্ট নম্বর');
  if(o.via){var ve=ex('via');if(ve){ve.value=o.via;got.push('পেমেন্ট মাধ্যম'+(o.guessVia?' (অনুমান)':''))}}
  if(!isNaN(o.gfee)&&o.gfee>0)putx('gfee',o.gfee,'গেটওয়ে ফি');if(!isNaN(o.vat)&&o.vat>0)putx('vat',o.vat,'ভ্যাট');
@@ -767,6 +799,16 @@ async function scan(f){
   else{msg.innerHTML='✅ ফর্মে বসেছে: '+r.got.join(', ')+'।<br><span class="rcw">'+r.warn.map(function(x){return '• '+x}).join('<br>')+'</span>'}
  }catch(e){msg.innerHTML='<span class="rcw">ছবি পড়া যায়নি: '+String(e.message||e).replace(/[<>&]/g,'')+'</span>'}
  finally{b.disabled=false}}
+function scanText(text){var msg=g('rcScanMsg');msg.className='hint';
+ if(!String(text||'').trim()){msg.innerHTML='<span class="rcw">আগে লেখা পেস্ট করুন বা ফাইল বাছুন।</span>';return}
+ var o=parseRc(text),r=applyRc(o);
+ if(!r.got.length)msg.innerHTML='<span class="rcw">এই লেখা থেকে কিছু বোঝা যায়নি। পুরো রিসিট বা SMS-এর লেখা দিন।</span>';
+ else msg.innerHTML='✅ ফর্মে বসেছে: '+r.got.join(', ')+'।<br><span class="rcw">'+r.warn.map(function(x){return '• '+x}).join('<br>')+'</span>'}
+g('rcTxt').onclick=function(){var b=g('rcTxtBox');b.hidden=!b.hidden;if(!b.hidden)g('rcTxtIn').focus()};
+g('rcTxtX').onclick=function(){g('rcTxtBox').hidden=true};
+g('rcTxtGo').onclick=function(){scanText(g('rcTxtIn').value)};
+g('rcTxtFileBtn').onclick=function(){g('rcTxtF').value='';g('rcTxtF').click()};
+g('rcTxtF').onchange=function(){var f=g('rcTxtF').files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){g('rcTxtIn').value=String(rd.result||'');scanText(g('rcTxtIn').value)};rd.onerror=function(){g('rcScanMsg').innerHTML='<span class="rcw">ফাইল পড়া যায়নি।</span>'};rd.readAsText(f)};
 window.rcParse=parseRc;window.rcApplyText=function(t){return applyRc(parseRc(t))};
 
 g('rcScan').onclick=function(){g('rcFile').value='';g('rcFile').click()};
